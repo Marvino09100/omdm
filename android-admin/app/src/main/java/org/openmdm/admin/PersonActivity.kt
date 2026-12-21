@@ -21,6 +21,7 @@ import org.openmdm.admin.Ui.hbox
 import org.openmdm.admin.Ui.header
 import org.openmdm.admin.Ui.input
 import org.openmdm.admin.Ui.outlineButton
+import org.openmdm.admin.Ui.prompt
 import org.openmdm.admin.Ui.text
 import org.openmdm.admin.Ui.toast
 import org.openmdm.admin.Ui.vbox
@@ -48,7 +49,7 @@ class PersonActivity : Activity() {
     private val group by lazy { Spinner(this) }
     private val active by lazy { Switch(this).apply { text = "Konto aktiv"; textSize = 15f; isChecked = true } }
     private val cardText by lazy { text("", 18f, bold = true).apply { typeface = android.graphics.Typeface.MONOSPACE } }
-    private val scanButton by lazy { button("Ausweis scannen") { toggleScan() } }
+    private val scanButton by lazy { button(scanLabel()) { toggleScan() } }
     private val scanHint by lazy { text("", 13.5f, Ui.MUTED) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +57,7 @@ class PersonActivity : Activity() {
         store = Store(this)
         api = Api(store)
         nfc = NfcReader(this) { onCard(it) }
+        nfc.onStateChanged = { s -> if (s == NfcReader.State.OFF && scanning) { scanning = false; scanButton.text = scanLabel(); scanHint.text = "NFC wurde ausgeschaltet" } }
         card = intent.getStringExtra("card")
         root.addView(header(if (intent.hasExtra("id")) "Nutzer" else "Neuer Nutzer"))
         root.addView(ScrollView(this).apply { addView(body) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -148,9 +150,15 @@ class PersonActivity : Activity() {
 
     // ---------- NFC ----------
     private fun toggleScan() {
-        if (scanning) { nfc.stop(); scanning = false; scanButton.text = "Ausweis scannen"; scanHint.text = ""; return }
-        nfc.statusText()?.let { toast(it); return }
-        nfc.start()
+        if (scanning) { nfc.stop(); scanning = false; scanButton.text = scanLabel(); scanHint.text = ""; return }
+        when (nfc.state) {
+            NfcReader.State.MISSING -> { enterUid(); return }
+            NfcReader.State.OFF -> {
+                confirm("NFC ist ausgeschaltet", "Zum Einscannen NFC einschalten. Alternativ die Ausweisnummer von Hand eingeben.", "NFC einschalten") { nfc.openSettings() }
+                return
+            }
+            NfcReader.State.READY -> nfc.start()
+        }
         scanning = true
         scanButton.text = "Abbrechen"
         scanHint.text = "Ausweis jetzt an die Rückseite des Telefons halten …"
@@ -159,7 +167,20 @@ class PersonActivity : Activity() {
     private fun onCard(uid: String) {
         if (!scanning) return
         nfc.stop(); scanning = false
-        scanButton.text = "Ausweis scannen"; scanHint.text = "Gelesen: $uid"
+        scanButton.text = scanLabel(); scanHint.text = "Gelesen: $uid"
+        useCard(uid)
+    }
+
+    private fun scanLabel() = if (nfc.available) "Ausweis scannen" else "Nummer eingeben"
+
+    private fun enterUid() {
+        prompt("Ausweisnummer", "UID in Hex, z. B. 04A1B2C3") { raw ->
+            val uid = NfcReader.normalizeUid(raw)
+            if (uid == null) toast("Ungültige Ausweisnummer – erlaubt sind 4–32 Hex-Zeichen (0–9, A–F)") else useCard(uid)
+        }
+    }
+
+    private fun useCard(uid: String) {
         val u = user
         if (u == null) { card = uid; updateCardText(); return } // neuer Nutzer: beim Anlegen zuordnen
         assign(u.getLong("id"), uid, false)

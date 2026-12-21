@@ -31,6 +31,9 @@ Roles: **V** = viewer, **O** = operator, **A** = administrator.
 | `GET/POST /api/policies`, `GET/PUT/DELETE /api/policies/:id` | V / O | policies |
 | `POST /api/policies/:id/default`, `POST /api/policies/:id/duplicate` | O | make default, copy |
 | `GET /api/apps`, `POST /api/apps` (multipart `apk`), `PATCH/DELETE /api/apps/:pkg` | V / O | app library |
+| `GET /api/images`, `POST /api/images` (multipart `image`), `PATCH/DELETE /api/images/:id` | V / O | image library (backgrounds, logos) |
+| `GET /api/images/:id/file` | V | fetch an image |
+| `GET /api/daily-image?refresh=1` | V / O | picture of the day: status, reload |
 | `GET/POST /api/enrollment`, `DELETE /api/enrollment/:id`, `GET /api/enrollment/:id/qr` | O | enrollment codes and QR images |
 | `GET /api/events` | V | audit log |
 | `GET /api/server-info`, `PUT /api/settings` | V / A | server information, settings |
@@ -72,6 +75,7 @@ Command types: `sync`, `refresh_status`, `lock`, `reboot`, `wipe`, `install_app`
 | `GET /api/device/commands`, `POST /api/device/commands/:id` | no | pending commands / results |
 | `POST /api/device/location`, `POST /api/device/events` | no | locations, events |
 | `POST /api/device/login`, `POST /api/device/logout` | no | login-mode sign-in / sign-out |
+| `GET /api/device/media/:id` | no | background images and logos |
 | `GET /api/device/apps/:pkg/download`, `GET /api/device/agent` | yes | APK downloads |
 
 ## WebSockets

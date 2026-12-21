@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { api } from '../api';
 
 export interface MapMarker {
   id: string;
@@ -24,8 +25,25 @@ interface Props {
   selectedId?: string | null;
 }
 
-const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-Mitwirkende';
+interface MapSettings { tileUrl: string; attribution: string; isDefault: boolean }
+const OSM: MapSettings = { tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '', isDefault: true };
+let settingsPromise: Promise<MapSettings> | null = null;
+
+/** Kachelserver aus den Server-Einstellungen (einmal je Seitenaufruf geladen). */
+function mapSettings(): Promise<MapSettings> {
+  settingsPromise ??= api<{ map?: MapSettings }>('/server-info').then((i) => i.map ?? OSM).catch(() => OSM);
+  return settingsPromise;
+}
+export function resetMapSettings() { settingsPromise = null; }
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
+
+function attribution(s: MapSettings) {
+  if (s.isDefault) return '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-Mitwirkende';
+  return escapeHtml(s.attribution);
+}
 
 function popupContent(m: MapMarker): HTMLElement {
   const el = document.createElement('div');
@@ -46,13 +64,22 @@ export default function MapView({ markers, track, height = 420, fitKey, selected
   useEffect(() => {
     if (!box.current) return;
     const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView([51.16, 10.45], 6);
-    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(m);
+    let alive = true;
+    mapSettings().then((s) => {
+      if (!alive) return;
+      // Die Oberfläche sendet sonst keinen Referer (Referrer-Policy: no-referrer). OpenStreetMap blockiert
+      // Kachelanfragen ohne Referer (403 „Access blocked“), daher hier nur die Herkunft mitsenden.
+      L.tileLayer(s.tileUrl, {
+        maxZoom: 19, attribution: attribution(s), referrerPolicy: 'strict-origin-when-cross-origin',
+        subdomains: 'abc', crossOrigin: false,
+      } as L.TileLayerOptions).addTo(m);
+    });
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
     // Größe neu berechnen, falls der Container erst nach dem Rendern sichtbar wird (Tabs)
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(box.current);
-    return () => { ro.disconnect(); m.remove(); map.current = null; };
+    return () => { alive = false; ro.disconnect(); m.remove(); map.current = null; };
   }, []);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 {
   "name": "openmdm-server",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "OpenMDM-Server: REST-API, WebSocket-Hub für Android-Geräte und Admin-Oberflächen",
   "type": "module",

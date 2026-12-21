@@ -66,6 +66,8 @@ class PolicyApplier(private val context: Context, private val api: Api) {
             step("WLAN") { applyWifi(cfg.getJSONArray("wifi")) }
             step("Apps") { applyApps(cfg.getJSONObject("apps"), policy.optJSONArray("apps") ?: JSONArray(), offline) }
         }
+        // Hintergrundbilder und Logo vor dem Kiosk laden, damit der Launcher sie gleich anzeigt
+        if (!offline) step("Design") { org.openmdm.agent.appearance.MediaCache.sync(context, api, policy) }
         step("Kiosk") { KioskManager.apply(context) }
         step("Login") { org.openmdm.agent.login.LoginSession.onPolicyApplied(context) }
 

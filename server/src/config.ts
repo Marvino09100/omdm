@@ -86,6 +86,8 @@ export const config = {
   minPasswordLength: Math.max(8, Number(process.env.MIN_PASSWORD_LENGTH ?? 10)),
 
   // ---------- Sicherung ----------
+  /** Bild des Tages von Wikimedia Commons laden (Hintergrund-Option, braucht Internetzugang des Servers) */
+  dailyImage: bool(process.env.DAILY_IMAGE, true),
   backupDir: path.resolve(root, process.env.BACKUP_DIR ?? path.join(dataDir, 'backups')),
   /** Anzahl aufbewahrter täglicher Sicherungen */
   backupKeep: Math.max(1, Number(process.env.BACKUP_KEEP ?? 14)),

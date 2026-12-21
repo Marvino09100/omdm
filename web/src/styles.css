@@ -255,3 +255,61 @@ textarea { resize: vertical; min-height: 70px; }
 .source-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .source-grid .card-body p { margin: 4px 0; }
 .session-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 16px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+
+/* ---------- Design-Reiter ---------- */
+.design-layout { display: grid; grid-template-columns: minmax(380px, 1.15fr) minmax(360px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .design-layout { grid-template-columns: 1fr; } }
+@media (min-width: 1101px) { .design-preview { position: sticky; top: 12px; } }
+.design-layout > * { min-width: 0; }
+.tablet-frame { background: #0b0f19; border-radius: 26px; padding: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .28), inset 0 0 0 2px #1f2937; }
+.tablet-screen { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #000; }
+.segmented { display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+.segmented button { border: none; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); font: inherit; font-size: 13.5px; }
+.segmented button.active { background: var(--panel); color: var(--text, #111827); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); background: var(--panel); border-radius: 999px; padding: 6px 13px; cursor: pointer; font: inherit; font-size: 13.5px; color: inherit; }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.preset { border: 2px solid transparent; background: none; padding: 3px; border-radius: 12px; cursor: pointer; text-align: center; font: inherit; color: inherit; }
+.preset span { display: block; aspect-ratio: 16 / 10; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.preset small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.preset.active { border-color: var(--primary); }
+.preset.active small { color: var(--primary); font-weight: 600; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 18px; }
+.thumb { width: 120px; height: 75px; border-radius: 8px; background: #e5e7eb center / cover no-repeat; flex: none; }
+.thumb.empty { display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--border); background: var(--bg); width: 160px; height: 100px; }
+.daily-box { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.text-error { color: #dc2626; }
+.image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; max-height: 56vh; overflow: auto; padding: 2px; }
+.image-item { position: relative; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); }
+.image-item .thumb { width: 100%; height: 108px; border-radius: 0; }
+.image-item.selected { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.image-meta { padding: 6px 9px 8px; display: flex; flex-direction: column; min-width: 0; }
+.image-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.image-check { position: absolute; top: 7px; left: 7px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+.image-del { position: absolute; top: 5px; right: 5px; background: rgba(255, 255, 255, .9); }
+.empty-images { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px; color: var(--muted); }
+
+/* Vorschau (1280 × 800 „dp“, skaliert) */
+.pv-bg { position: absolute; inset: 0; overflow: hidden; }
+.pv-dim { position: absolute; inset: 0; }
+.pv-caption { position: absolute; right: 18px; bottom: 12px; max-width: 60%; font-size: 14px; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 3px rgba(0, 0, 0, .7); text-align: right; }
+.pv-launcher { position: absolute; inset: 0; padding: 36px 48px; display: flex; flex-direction: column; }
+.pv-header { display: flex; align-items: center; gap: 18px; min-height: 48px; }
+.pv-user { display: flex; align-items: center; gap: 14px; font-size: 19px; }
+.pv-logout { display: inline-flex; align-items: center; gap: 8px; color: #fff; padding: 9px 18px; border-radius: 12px; font-size: 17px; }
+.pv-hero { text-align: center; padding: 34px 0 10px; }
+.pv-grid { display: grid; margin-top: auto; margin-bottom: auto; padding-top: 24px; }
+.pv-tile { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pv-icon { display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); flex: none; }
+.pv-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: auto; margin-bottom: auto; padding-top: 24px; }
+.pv-row { display: flex; align-items: center; gap: 18px; padding: 12px 18px; }
+.pv-login { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 80px; }
+.pv-card { width: 460px; padding: 30px 34px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.pv-tabs { display: flex; gap: 6px; margin: 14px 0; font-size: 17px; }
+.pv-tabs span { flex: 1; text-align: center; padding: 10px; border-radius: 12px; }
+.pv-nfc { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px; border: 2px dashed; border-radius: 18px; margin-top: 10px; }
+.pv-nfc-ring { width: 92px; height: 92px; border-radius: 50%; border: 3px solid; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(255, 255, 255, .06); }
+.pv-input { border: 2px solid; border-radius: 12px; padding: 14px 16px; font-size: 19px; margin-top: 12px; }
+.pv-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.pv-pad span { text-align: center; padding: 12px 0; border-radius: 14px; font-size: 24px; }

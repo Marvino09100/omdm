@@ -4,13 +4,14 @@ import { api, auth, uploadFile, useApi } from '../api';
 import { Badge, Field, PageHead, useToast } from '../components/ui';
 import VpnCard from '../components/VpnCard';
 import BackupCard from '../components/BackupCard';
+import { resetMapSettings } from '../components/MapView';
 
 interface SecurityInfo {
   tls: { mode: string; forceHttps?: boolean; domain: string; validTo: number | null; issuer: string | null; lastError: string | null };
   trustProxy: string | null; adminAllowIps: string[]; minPasswordLength: number; backupKeep: number; backupHour: number;
 }
 
-interface ServerInfo { publicUrl: string; agentApkAvailable: boolean; agentVersion: string | null; agentChecksum: string | null; agentComponent: string; serverVersion: string; organization: string; locationRetentionDays: number; security?: SecurityInfo }
+interface ServerInfo { publicUrl: string; agentApkAvailable: boolean; agentVersion: string | null; agentChecksum: string | null; agentComponent: string; serverVersion: string; organization: string; locationRetentionDays: number; security?: SecurityInfo; map?: { tileUrl: string; attribution: string; isDefault: boolean } }
 
 export default function Settings() {
   const toast = useToast();
@@ -21,6 +22,17 @@ export default function Settings() {
   const [progress, setProgress] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [retention, setRetention] = useState<string | null>(null);
+  const [tileUrl, setTileUrl] = useState<string | null>(null);
+  const [tileAttr, setTileAttr] = useState<string | null>(null);
+
+  const saveMap = async (reset = false) => {
+    try {
+      await api('/settings', { method: 'PUT', body: reset ? { mapTileUrl: '', mapAttribution: '' } : { mapTileUrl: tileUrl ?? info?.map?.tileUrl, mapAttribution: tileAttr ?? info?.map?.attribution } });
+      toast('Kartenserver gespeichert – Karten neu laden, um ihn zu verwenden');
+      setTileUrl(null); setTileAttr(null); resetMapSettings();
+      reload();
+    } catch (e) { toast((e as Error).message, 'error'); }
+  };
 
   const saveRetention = async () => {
     try {
@@ -108,6 +120,21 @@ export default function Settings() {
                 {retention !== null && <button className="btn primary" onClick={saveRetention}>Speichern</button>}
               </div>
             </Field>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-head"><h2>Karten</h2>{info?.map && (info.map.isDefault ? <Badge kind="neutral">OpenStreetMap</Badge> : <Badge kind="ok">Eigener Kachelserver</Badge>)}</div>
+          <div className="card-body stack">
+            <Field label="Kachel-URL" hint="Platzhalter {z}, {x}, {y} und optional {s}. Der öffentliche OpenStreetMap-Server ist nur für geringe Nutzung gedacht – bei vielen Geräten oder Nutzern einen eigenen oder kommerziellen Kachelserver eintragen.">
+              <input className="mono" disabled={!auth.can('admin')} value={tileUrl ?? info?.map?.tileUrl ?? ''} onChange={(e) => setTileUrl(e.target.value)} />
+            </Field>
+            <Field label="Quellenangabe" hint="Wird unten rechts auf der Karte angezeigt (Pflicht laut Lizenz des Kartenanbieters).">
+              <input disabled={!auth.can('admin')} value={tileAttr ?? info?.map?.attribution ?? ''} onChange={(e) => setTileAttr(e.target.value)} />
+            </Field>
+            {auth.can('admin') && <div className="row">
+              <button className="btn primary" disabled={tileUrl === null && tileAttr === null} onClick={() => saveMap()}>Speichern</button>
+              {info?.map && !info.map.isDefault && <button className="btn" onClick={() => saveMap(true)}>OpenStreetMap verwenden</button>}
+            </div>}
           </div>
         </div>
         {auth.can('admin') && info?.security && <SecurityCard s={info.security} />}

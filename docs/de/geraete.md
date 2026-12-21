@@ -62,12 +62,35 @@ Richtlinie, Reiter **Kiosk**:
 | Einstellung | Bedeutung |
 |---|---|
 | Modus *Einzel-App* | eine App im Vollbild, wird nach dem Schließen sofort neu gestartet |
-| Modus *Mehrere Apps* | OpenMDM-Launcher mit den gewählten Apps (Titel, Spalten, Hintergrundfarbe) |
+| Modus *Mehrere Apps* | OpenMDM-Launcher mit den gewählten Apps (Titel, Spalten; Aussehen im Reiter **Design**) |
 | Statusleiste, Benachrichtigungen, Home, Übersicht, Ein/Aus-Menü | einzeln erlauben oder sperren |
 | Exit-PIN | Kiosk am Tablet verlassen: **5× schnell oben links tippen**, PIN eingeben |
 
 Der Kiosk nutzt den Android-Lock-Task-Modus; die Systemoberfläche ist währenddessen nicht erreichbar. Vorübergehend
 verlassen lässt er sich auch mit dem Befehl *Kiosk vorübergehend beenden*.
+
+## Design
+
+Richtlinie, Reiter **Design** – mit Live-Vorschau für Startbildschirm und Anmeldebildschirm:
+
+| Bereich | Möglichkeiten |
+|---|---|
+| Hintergrund | **Vordefiniert** (12 Farbverläufe, z. B. Aurora, Ozean, Gletscher), **Volltonfarbe**, **Farbverlauf** (zwei Farben, Winkel), **eigenes Bild**, **Diashow** (mehrere Bilder, Wechsel alle 1–1440 Minuten mit Überblendung), **Bild des Tages** (wechselt täglich, ähnlich Windows-Blickpunkt). Bei Fotos lässt sich der Hintergrund abdunkeln. |
+| Apps | Raster oder Liste, Symbolgröße, Stil (Glas, Kachel, Rahmen, nur Symbol), Eckenradius, Beschriftung an/aus |
+| Farben, Schrift, Uhr | helle oder dunkle Schrift, Akzentfarbe, 5 Schriftarten, große Uhr / kompakte Uhr / keine, Datum, Begrüßungstext |
+| Logo | eigenes Logo oben links auf Start- und Anmeldebildschirm |
+| Anmeldebildschirm | eigener oder gleicher Hintergrund, Karte transparent oder deckend, Position (links, Mitte, rechts), Hinweistext, Ziffernfeld für die PIN |
+
+**Bilder** werden in der Bildbibliothek hochgeladen (JPEG, PNG oder WebP, bis 15 MB) und vom Server an die Geräte
+verteilt; die Tablets speichern sie lokal und prüfen die Prüfsumme. Ein Bild, das noch in einer Richtlinie
+verwendet wird, lässt sich nicht löschen.
+
+**Bild des Tages:** Der Server lädt einmal täglich das „Bild des Tages“ der deutschsprachigen Wikipedia
+(Wikimedia Commons) und verteilt es an die Geräte, die es nutzen. Fotograf und Lizenz werden unten rechts angezeigt
+(abschaltbar). Ohne Internetzugang des Servers wird stattdessen ein vordefinierter Hintergrund gezeigt. Abschalten
+lässt sich die Funktion mit `DAILY_IMAGE=0`.
+
+Ältere Agenten (vor 2.1) zeigen nur eine Hintergrundfarbe.
 
 ## Apps
 

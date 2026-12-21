@@ -73,5 +73,12 @@ An Android app for administrators and operators on the go (needs NFC for card fu
 - **Scan card** – look up who owns a card, assign it to a person (with confirmation when it belongs to someone
   else), create a new person, or work through all people without a card in **serial mode**.
 
+The app checks whether the phone has NFC: if NFC is switched off it shows a hint with **NFC einschalten** (opens
+the system settings; reading starts automatically afterwards). Without an NFC reader the tab is called
+**Ausweis suchen** and the card number (UID, hexadecimal, e.g. `04A1B2C3D4`) is typed in by hand – so cards can be
+assigned with a phone without NFC, too.
+
+On tablets without NFC the sign-in screen opens directly with username sign-in.
+
 Install it from **Settings → Admin app** (`/admin.apk`). Sign in with server address, username and password of an
 administrator or operator account.

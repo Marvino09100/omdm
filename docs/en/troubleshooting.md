@@ -41,6 +41,15 @@ factory reset. With factory-reset protection disabled in the policy: boot into r
 (power off, then hold *Power + Volume up*; on "No command" hold *Power* and press *Volume up* once) and choose
 *Wipe data/factory reset*. Key combinations vary by vendor.
 
+**Map: "Access blocked … tile usage policy" (HTTP 403)** – OpenStreetMap requires the browser to send its origin
+when loading tiles. This is set from version 2.1. With many users or heavy use, enter your own or a commercial tile
+server under *Settings → Maps* (`https://…/{z}/{x}/{y}.png`). A proxy or browser add-on that strips the referrer
+can also cause the error.
+
+**Background image doesn't appear on the tablet** – the tablet downloads images on its next sync and shows a preset
+background until then. *Picture of the day*: the server needs internet access to `api.wikimedia.org` and
+`upload.wikimedia.org`; the *Design* tab shows the status.
+
 ## Remote control
 
 **Only viewing possible** – input control isn't enabled; see [Remote control](devices.md#remote-control).

@@ -25,6 +25,7 @@ Nach Änderungen den Dienst neu starten (`systemctl restart openmdm` bzw. `Resta
 | `AGENT_APK` / `ADMIN_APK` | `DATA_DIR/agent.apk`, `DATA_DIR/admin.apk` | APKs unter `/agent.apk` und `/admin.apk` |
 | `AGENT_PACKAGE` | `org.openmdm.agent` | Paketname des Agenten (nur für Abspaltungen ändern) |
 | `AGENT_ADMIN_RECEIVER` | `org.openmdm.agent/.admin.MdmAdminReceiver` | Geräteadministrator-Komponente im QR-Code |
+| `DAILY_IMAGE` | `1` | Bild des Tages von Wikimedia Commons laden (nur wenn eine Richtlinie es nutzt). `0` = aus |
 | `OFFLINE_AFTER_SEC` | `120` | so lange ohne Kontakt gilt ein Gerät als offline |
 | `JWT_SECRET` | erzeugt (`DATA_DIR/secret.key`) | Signaturschlüssel für Anmeldungen der Verwaltung |
 | `TOKEN_TTL_SEC` | `43200` (12 h) | Gültigkeit einer Anmeldung |
@@ -89,6 +90,7 @@ VPN-Netz, Port, Endpunkt und Routen werden in der Oberfläche eingestellt, siehe
 | `secret.key` | Signaturschlüssel für Anmeldungen | ja |
 | `data.key` | Schlüssel für verschlüsselte Geheimnisse (Quellen-Passwörter, VPN-Schlüssel) | **ja – ohne ihn sind verschlüsselte Werte verloren** |
 | `apks/` | hochgeladene Apps | ja |
+| `media/` | Bilder für Hintergründe und Logos (hochgeladen und Bild des Tages) | ja |
 | `agent.apk`, `admin.apk` | Android-Apps zum Herunterladen | neu baubar |
 | `tls/` | Let's-Encrypt-Konto und Zertifikat | optional |
 | `wireguard/` | erzeugte WireGuard-Konfiguration | wird erzeugt |

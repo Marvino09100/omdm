@@ -59,8 +59,10 @@ OpenMDM verarbeitet personenbezogene Daten: Gerätenutzer, Anmeldeverlauf, Stand
 - Alte Standorte werden automatisch gelöscht (einstellbare Frist, Standard 30 Tage).
 - Fernsteuerungssitzungen zeigen eine Benachrichtigung auf dem Gerät und werden protokolliert.
 - Vor dem Einschalten Beschäftigte informieren und Betriebsrat/Datenschutzbeauftragte einbinden.
-- Alle Daten bleiben auf dem eigenen Server; OpenMDM kontaktiert keine Dritten außer Let's Encrypt (Zertifikate) und,
-  im Browser, OpenStreetMap für Kartenkacheln.
+- Alle Daten bleiben auf dem eigenen Server; OpenMDM kontaktiert keine Dritten außer Let's Encrypt (Zertifikate),
+  Wikimedia (nur wenn eine Richtlinie das *Bild des Tages* nutzt; ohne personenbezogene Daten, abschaltbar mit
+  `DAILY_IMAGE=0`) und, im Browser, dem Kartenserver (Standard OpenStreetMap, unter *Einstellungen → Karten*
+  durch einen eigenen ersetzbar).
 
 ## Sicherheitslücken melden
 

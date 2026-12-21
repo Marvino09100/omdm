@@ -1,6 +1,31 @@
 import crypto from 'node:crypto';
 import { get, all, run, now, getSetting, setSetting } from './db.ts';
 import { config } from './config.ts';
+import { currentDaily, getImage, policyImageIds } from './media.ts';
+
+/** Hintergrund des Kiosk-Launchers bzw. des Anmeldebildschirms. */
+export interface Background {
+  /** same = wie der Launcher (nur Anmeldebildschirm), daily = Bild des Tages (Wikimedia Commons) */
+  type: 'color' | 'gradient' | 'preset' | 'image' | 'slideshow' | 'daily' | 'same';
+  color: string;
+  color2: string;
+  /** Verlaufsrichtung in Grad (0 = von oben nach unten) */
+  angle: number;
+  /** Vordefinierter Hintergrund, siehe BACKGROUND_PRESETS */
+  preset: string;
+  imageId: string;
+  /** Diashow aus eigenen Bildern */
+  imageIds: string[];
+  intervalMin: number;
+  /** Abdunkeln in Prozent (0–80), verbessert die Lesbarkeit auf hellen Bildern */
+  dim: number;
+  /** Quellenangabe des Bildes des Tages anzeigen */
+  showCaption: boolean;
+  /** Wird vom Server gesetzt (Bild des Tages): Bildbeschreibung und Lizenz */
+  caption: string;
+}
+
+export const BACKGROUND_PRESETS = ['aurora', 'ocean', 'sunset', 'forest', 'midnight', 'lavender', 'sand', 'glacier', 'ember', 'graphite', 'meadow', 'rose'] as const;
 
 /**
  * Richtlinien-Konfiguration, wie sie an den Android-Agenten ausgeliefert wird.
@@ -101,6 +126,33 @@ export interface PolicyConfig {
     clearDataOnLogout: string[];
     title: string;
   };
+  /** Gestaltung von Kiosk-Launcher und Anmeldebildschirm */
+  appearance: {
+    background: Background;
+    loginBackground: Background;
+    /** Schriftfarbe: hell für dunkle Hintergründe, dunkel für helle */
+    textColor: 'light' | 'dark';
+    accentColor: string;
+    font: 'modern' | 'light' | 'condensed' | 'serif' | 'mono';
+    layout: 'grid' | 'list';
+    iconSize: 'small' | 'medium' | 'large';
+    /** glass = halbtransparente Kachel, solid = helle Kachel, plain = nur Symbol, outline = Rahmen */
+    iconStyle: 'glass' | 'solid' | 'plain' | 'outline';
+    /** Ecken der Kacheln: 0 = eckig, 28 = stark gerundet */
+    cornerRadius: number;
+    showLabels: boolean;
+    /** large = große Uhr über den Apps, compact = klein in der Kopfzeile, none = keine Uhr */
+    clock: 'large' | 'compact' | 'none';
+    showDate: boolean;
+    greeting: string;
+    logoImageId: string;
+    /** Anmeldebildschirm: Karte glass (transparent) oder solid; Position mittig oder seitlich */
+    loginCard: 'glass' | 'solid';
+    loginPosition: 'center' | 'left' | 'right';
+    loginMessage: string;
+    /** PIN über große Zifferntasten statt Bildschirmtastatur eingeben */
+    pinPad: boolean;
+  };
   remote: {
     /** Bildschirmübertragung und Fernsteuerung erlauben */
     enabled: boolean;
@@ -137,8 +189,22 @@ export const defaultPolicyConfig = (): PolicyConfig => ({
     enabled: false, allowCard: true, allowUsername: true, requirePinWithCard: true, autoLogoutMin: 5, maxSessionHours: 0,
     allowedGroups: [], defaultPackages: [], clearDataOnLogout: [], title: 'Anmeldung',
   },
+  appearance: {
+    background: defaultBackground('preset'),
+    loginBackground: defaultBackground('same'),
+    textColor: 'light', accentColor: '#3B82F6', font: 'modern', layout: 'grid', iconSize: 'medium', iconStyle: 'glass',
+    cornerRadius: 20, showLabels: true, clock: 'large', showDate: true, greeting: '', logoImageId: '',
+    loginCard: 'glass', loginPosition: 'center', loginMessage: '', pinPad: true,
+  },
   remote: { enabled: true, autoAccept: false },
 });
+
+function defaultBackground(type: Background['type']): Background {
+  return {
+    type, color: '#101828', color2: '#1D4ED8', angle: 135, preset: 'aurora', imageId: '', imageIds: [], intervalMin: 10,
+    dim: 25, showCaption: true, caption: '',
+  };
+}
 
 /** Tiefes Zusammenführen: unbekannte Schlüssel werden verworfen, fehlende mit Standardwerten ergänzt. */
 function mergeDefaults<T>(defaults: T, input: unknown): T {
@@ -153,8 +219,35 @@ function mergeDefaults<T>(defaults: T, input: unknown): T {
   return (typeof input === typeof defaults ? input : defaults) as T;
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
 export function normalizePolicy(input: unknown): PolicyConfig {
-  return mergeDefaults(defaultPolicyConfig(), input);
+  const cfg = mergeDefaults(defaultPolicyConfig(), input);
+  const raw = (input && typeof input === 'object' ? input : {}) as { appearance?: unknown; kiosk?: { wallpaperColor?: unknown } };
+  // Ältere Richtlinien ohne Gestaltung: bisherige Hintergrundfarbe übernehmen
+  if (!raw.appearance && typeof raw.kiosk?.wallpaperColor === 'string' && HEX.test(raw.kiosk.wallpaperColor)
+    && raw.kiosk.wallpaperColor.toLowerCase() !== '#101828') {
+    cfg.appearance.background = { ...cfg.appearance.background, type: 'color', color: raw.kiosk.wallpaperColor };
+  }
+  const a = cfg.appearance;
+  for (const bg of [a.background, a.loginBackground]) {
+    if (!HEX.test(bg.color)) bg.color = '#101828';
+    if (!HEX.test(bg.color2)) bg.color2 = '#1D4ED8';
+    bg.angle = ((Math.round(bg.angle) % 360) + 360) % 360;
+    bg.dim = Math.min(80, Math.max(0, Math.round(bg.dim)));
+    bg.intervalMin = Math.min(1440, Math.max(1, Math.round(bg.intervalMin)));
+    bg.imageIds = bg.imageIds.filter((i) => typeof i === 'string').slice(0, 50);
+    if (!(BACKGROUND_PRESETS as readonly string[]).includes(bg.preset)) bg.preset = 'aurora';
+    bg.caption = '';
+  }
+  if (a.background.type === 'same') a.background.type = 'preset';
+  if (!HEX.test(a.accentColor)) a.accentColor = '#3B82F6';
+  a.cornerRadius = Math.min(40, Math.max(0, Math.round(a.cornerRadius)));
+  a.greeting = a.greeting.slice(0, 120);
+  a.loginMessage = a.loginMessage.slice(0, 300);
+  // Für ältere Agenten (vor 2.1) die Hintergrundfarbe weiterhin im Kiosk-Teil mitliefern
+  cfg.kiosk.wallpaperColor = a.background.type === 'gradient' || a.background.type === 'color' ? a.background.color : '#101828';
+  return cfg;
 }
 
 export interface PolicyRow { id: number; name: string; description: string; config: string; version: number; created_at: number; updated_at: number }
@@ -174,6 +267,8 @@ export function ensureDefaultPolicy(): number {
 }
 
 export interface EffectivePolicy {
+  /** Bilder für Hintergründe und Logo: Download über die Geräte-API, Prüfung per SHA-256 */
+  media: { id: string; sha256: string; size: number; path: string }[];
   policyId: number;
   policyName: string;
   /** Hash über Konfiguration + App-Versionen – ändert sich, sobald der Agent neu synchronisieren muss. */
@@ -205,10 +300,21 @@ export function buildEffectivePolicy(deviceId: string): EffectivePolicy {
     sha256: a.sha256, size: a.size, url: `${config.publicUrl}/api/device/apps/${encodeURIComponent(a.package_name)}/download`,
   }));
 
+  // Bild des Tages einsetzen; fehlt es (noch), ersatzweise einen vordefinierten Hintergrund zeigen
+  const daily = currentDaily();
+  for (const bg of [cfg.appearance.background, cfg.appearance.loginBackground]) {
+    if (bg.type !== 'daily') continue;
+    if (daily) { bg.imageId = daily.id; bg.caption = daily.caption; } else bg.type = 'preset';
+  }
+  const ids = new Set(policyImageIds(cfg));
+  for (const bg of [cfg.appearance.background, cfg.appearance.loginBackground]) if (bg.type === 'daily' && bg.imageId) ids.add(bg.imageId);
+  const media = [...ids].map((id) => getImage(id)).filter((i) => i != null)
+    .map((i) => ({ id: i.id, sha256: i.sha256, size: i.size, path: `/api/device/media/${i.id}` }));
+
   const version = crypto.createHash('sha1')
-    .update(JSON.stringify([row.id, row.version, cfg, apps.map((a) => [a.packageName, a.versionCode, a.sha256]), cfg.login.enabled ? loginPackages(cfg) : []]))
+    .update(JSON.stringify([row.id, row.version, cfg, apps.map((a) => [a.packageName, a.versionCode, a.sha256]), cfg.login.enabled ? loginPackages(cfg) : [], media.map((m) => m.sha256)]))
     .digest('hex').slice(0, 16);
-  return { policyId: row.id, policyName: row.name, version, config: cfg, apps };
+  return { policyId: row.id, policyName: row.name, version, config: cfg, apps, media };
 }
 
 /** Liefert alle Geräte-IDs, deren effektive Richtlinie diese ist. */

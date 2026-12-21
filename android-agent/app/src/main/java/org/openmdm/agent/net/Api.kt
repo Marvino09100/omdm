@@ -31,6 +31,9 @@ class Api(private val prefs: Prefs) {
 
     /** Geräte-API über den VPN-Tunnel, sofern aktiv; sonst über die öffentliche Adresse. */
     private fun url(path: String) = VpnManager.baseUrl(prefs).trimEnd('/') + path
+
+    /** Vollständige Adresse eines Server-Pfads (über das VPN, falls aktiv). */
+    fun absolute(path: String) = url(path)
     /** Immer öffentliche Adresse (Registrierung, VPN-Einrichtung) */
     private fun publicUrl(path: String) = prefs.serverUrl.trimEnd('/') + path
 

@@ -26,6 +26,7 @@ import org.openmdm.admin.Ui.hbox
 import org.openmdm.admin.Ui.header
 import org.openmdm.admin.Ui.input
 import org.openmdm.admin.Ui.outlineButton
+import org.openmdm.admin.Ui.prompt
 import org.openmdm.admin.Ui.text
 import org.openmdm.admin.Ui.toast
 import org.openmdm.admin.Ui.vbox
@@ -65,6 +66,7 @@ class MainActivity : Activity() {
         if (!store.loggedIn) { startActivity(Intent(this, LoginActivity::class.java)); finish(); return }
         api = Api(store)
         nfc = NfcReader(this) { onCard(it) }
+        nfc.onStateChanged = { if (tab == Tab.SCAN) show(Tab.SCAN) }
 
         val logout = TextView(this).apply {
             text = "Abmelden"; setTextColor(Color.parseColor("#94A3B8")); textSize = 14f; setPadding(dp(8), dp(4), dp(4), dp(4))
@@ -75,12 +77,12 @@ class MainActivity : Activity() {
             }
         }
         val root = vbox()
-        root.addView(header("MDM Admin", back = false, right = logout))
+        root.addView(header("OpenMDM Admin", back = false, right = logout))
         content = FrameLayout(this)
         root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val bar = hbox().apply { setBackgroundColor(Color.WHITE); setPadding(0, dp(4), 0, dp(4)) }
-        for ((t, label) in listOf(Tab.DEVICES to "Geräte", Tab.PEOPLE to "Nutzer", Tab.SCAN to "Ausweis scannen")) {
+        for ((t, label) in listOf(Tab.DEVICES to "Geräte", Tab.PEOPLE to "Nutzer", Tab.SCAN to if (nfc.available) "Ausweis scannen" else "Ausweis suchen")) {
             val b = TextView(this).apply {
                 text = label; gravity = Gravity.CENTER; textSize = 15f; setPadding(0, dp(12), 0, dp(12))
                 setOnClickListener { show(t) }
@@ -243,10 +245,28 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             background = Ui.rounded(context, "#EFF6FF", 18, "#BFDBFE")
         }
-        area.addView(text("📇", 54f).apply { gravity = Gravity.CENTER })
-        area.addView(text("Ausweis an die Rückseite des Telefons halten", 18f, bold = true).apply { gravity = Gravity.CENTER })
+        when (nfc.state) {
+            NfcReader.State.READY -> {
+                area.addView(text("📇", 54f).apply { gravity = Gravity.CENTER })
+                area.addView(text("Ausweis an die Rückseite des Telefons halten", 18f, bold = true).apply { gravity = Gravity.CENTER })
+            }
+            NfcReader.State.OFF -> {
+                area.background = Ui.rounded(this, "#FFFBEB", 18, "#FDE68A")
+                area.addView(text("📴", 48f).apply { gravity = Gravity.CENTER })
+                area.addView(text("NFC ist ausgeschaltet", 18f, bold = true).apply { gravity = Gravity.CENTER })
+                area.add(text("Zum Einscannen von Ausweisen NFC einschalten. Die App erkennt das automatisch.", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 4)
+                area.add(button("NFC einschalten") { nfc.openSettings() }, 12)
+            }
+            NfcReader.State.MISSING -> {
+                area.background = Ui.rounded(this, "#F1F5F9", 18, "#CBD5E1")
+                area.addView(text("⌨️", 44f).apply { gravity = Gravity.CENTER })
+                area.addView(text("Kein NFC auf diesem Telefon", 18f, bold = true).apply { gravity = Gravity.CENTER })
+                area.add(text("Ausweisnummer (UID) von Hand eingeben, z. B. vom Kartenaufdruck oder einem USB-Leser.", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 4)
+            }
+        }
+        if (nfc.state != NfcReader.State.READY) area.add(outlineButton("Ausweisnummer eingeben") { enterUid() }, 8)
         (scanStatus.parent as? ViewGroup)?.removeView(scanStatus)
-        area.add(scanStatus, 6)
+        if (nfc.state == NfcReader.State.READY) area.add(scanStatus, 6)
         box.add(area, 0)
         (scanResult.parent as? ViewGroup)?.removeView(scanResult)
         box.add(scanResult, 14)
@@ -255,8 +275,16 @@ class MainActivity : Activity() {
     }
 
     private fun startScan() {
-        scanStatus.text = nfc.statusText() ?: (queue?.firstOrNull()?.let { "Serienmodus: Ausweis für ${it.optString("display_name")}" } ?: "Bereit – der Ausweis wird nachgeschlagen")
-        nfc.start()
+        scanStatus.text = queue?.firstOrNull()?.let { "Serienmodus: Ausweis für ${it.optString("display_name")}" } ?: "Bereit – der Ausweis wird nachgeschlagen"
+        nfc.start() // startet bei ausgeschaltetem NFC automatisch, sobald es eingeschaltet wird
+    }
+
+    /** Ohne NFC: Ausweisnummer von Hand eingeben (verhält sich wie ein gelesener Ausweis). */
+    private fun enterUid() {
+        prompt("Ausweisnummer", "UID in Hex, z. B. 04A1B2C3") { raw ->
+            val uid = NfcReader.normalizeUid(raw)
+            if (uid == null) toast("Ungültige Ausweisnummer – erlaubt sind 4–32 Hex-Zeichen (0–9, A–F)") else onCard(uid)
+        }
     }
 
     /** Serienmodus-Bedienelemente bzw. Startknopf, wenn kein Ergebnis angezeigt wird. */

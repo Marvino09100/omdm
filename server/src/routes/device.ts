@@ -11,6 +11,7 @@ import { broadcastAdmin, handleCommandResult } from '../hub.ts';
 import { saveLocation, type LocationReport } from '../location.ts';
 import { deviceLogin, deviceLogout, LoginError } from '../deviceUsers.ts';
 import { deviceVpnConfig, registerDeviceKey } from '../vpn.ts';
+import { getImage, imagePath } from '../media.ts';
 
 /** API für den Android-Agenten. */
 export const deviceRouter = Router();
@@ -121,6 +122,13 @@ deviceRouter.get('/apps/:pkg/download', (req, res) => {
   const app = get<{ file_name: string; package_name: string }>('SELECT file_name, package_name FROM apps WHERE package_name = ?', req.params.pkg);
   if (!app) return res.status(404).json({ error: 'App nicht gefunden' });
   res.download(path.join(config.apkDir, app.file_name), `${app.package_name}.apk`);
+});
+
+/** Hintergrundbilder und Logos aus der Richtlinie. */
+deviceRouter.get('/media/:id', (req, res) => {
+  const img = getImage(String(req.params.id));
+  if (!img) return res.status(404).json({ error: 'Bild nicht gefunden' });
+  res.type(img.mime).sendFile(imagePath(img));
 });
 
 /** Aktuelle Agent-Version für Selbst-Updates. */

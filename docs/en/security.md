@@ -58,8 +58,9 @@ OpenMDM processes personal data: device users, sign-in history, location data, r
 - Old locations are deleted automatically (configurable retention, default 30 days).
 - Remote-control sessions show a notification on the device and are logged.
 - Inform employees and involve your works council / data protection officer before enabling these features.
-- All data stays on your own server; OpenMDM does not contact third parties except Let's Encrypt (certificates)
-  and, in the browser, OpenStreetMap tiles for maps.
+- All data stays on your own server; OpenMDM does not contact third parties except Let's Encrypt (certificates),
+  Wikimedia (only if a policy uses the *picture of the day*; no personal data, turn off with `DAILY_IMAGE=0`) and,
+  in the browser, the map tile server (OpenStreetMap by default, replaceable under *Settings → Maps*).
 
 ## Reporting vulnerabilities
 

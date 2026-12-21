@@ -47,7 +47,7 @@ class MainActivity : Activity() {
         handleIntent(intent)
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(32), dp(24), dp(24)) }
-        col.addView(TextView(this).apply { text = "MDM Agent"; textSize = 26f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#111827")) })
+        col.addView(TextView(this).apply { text = "OpenMDM Agent"; textSize = 26f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#111827")) })
         col.addView(TextView(this).apply { text = "Version ${BuildConfig.VERSION_NAME}"; setTextColor(Color.parseColor("#6B7280")); setPadding(0, 0, 0, dp(16)) })
 
         status = TextView(this).apply { textSize = 15f; setLineSpacing(0f, 1.35f); setTextColor(Color.parseColor("#111827")) }

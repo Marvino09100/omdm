@@ -64,12 +64,34 @@ Policy tab **Kiosk**:
 | Setting | Meaning |
 |---|---|
 | Mode *single app* | One app in full screen; restarted immediately when closed |
-| Mode *multiple apps* | OpenMDM launcher with the selected apps (title, columns, background colour) |
+| Mode *multiple apps* | OpenMDM launcher with the selected apps (title, columns; look in the **Design** tab) |
 | Status bar, notifications, home, recents, power menu | individually allowed or blocked |
 | Exit PIN | Leave kiosk mode on the tablet: tap the top-left corner **5× quickly**, enter the PIN |
 
 Kiosk mode uses Android lock-task mode, so system UI can't be reached while active. It can also be
 left temporarily with the command *Kiosk vorübergehend beenden*.
+
+## Design
+
+Policy, **Design** tab – with a live preview of the home screen and the sign-in screen:
+
+| Area | Options |
+|---|---|
+| Background | **Preset** (12 gradients, e.g. Aurora, Ocean, Glacier), **solid colour**, **gradient** (two colours, angle), **own image**, **slideshow** (several images, changing every 1–1440 minutes with a cross-fade), **picture of the day** (changes daily, similar to Windows Spotlight). Photos can be dimmed. |
+| Apps | grid or list, icon size, style (glass, tile, outline, icon only), corner radius, labels on/off |
+| Colours, font, clock | light or dark text, accent colour, 5 fonts, large / compact / no clock, date, greeting |
+| Logo | your own logo at the top left of the home and sign-in screen |
+| Sign-in screen | own or same background, transparent or opaque card, position (left, centre, right), message, number pad for the PIN |
+
+**Images** are uploaded to the image library (JPEG, PNG or WebP, up to 15 MB) and distributed to the devices by the
+server; the tablets store them locally and verify the checksum. An image still used by a policy cannot be deleted.
+
+**Picture of the day:** once a day the server fetches the German Wikipedia "picture of the day" (Wikimedia Commons)
+and sends it to the devices that use it. Photographer and licence are shown at the bottom right (can be turned off).
+If the server has no internet access, a preset background is shown instead. Turn the feature off with
+`DAILY_IMAGE=0`.
+
+Older agents (before 2.1) only show a background colour.
 
 ## Apps
 

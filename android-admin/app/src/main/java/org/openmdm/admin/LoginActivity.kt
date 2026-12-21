@@ -22,7 +22,7 @@ class LoginActivity : Activity() {
         super.onCreate(savedInstanceState)
         val store = Store(this)
         val root = vbox(24).apply { gravity = Gravity.CENTER_HORIZONTAL; setBackgroundColor(Color.parseColor(Ui.DARK)) }
-        root.add(text("MDM Admin", 28f, "#FFFFFF", bold = true).apply { gravity = Gravity.CENTER }, 48)
+        root.add(text("OpenMDM Admin", 28f, "#FFFFFF", bold = true).apply { gravity = Gravity.CENTER }, 48)
         root.add(text("Geräte verwalten und Ausweise zuordnen", 15f, "#94A3B8").apply { gravity = Gravity.CENTER }, 4)
 
         val c = card()

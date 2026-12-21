@@ -12,6 +12,7 @@ import { adminRouter } from './routes/admin.ts';
 import { startSourceScheduler } from './sources/index.ts';
 import { securityHeaders, cors, rateLimit, clientIp, isLoopback } from './security.ts';
 import { checkIntegrity, startBackupScheduler } from './backup.ts';
+import { startDailyScheduler } from './media.ts';
 import { startServers } from './tls.ts';
 import { devicePathPublic, deviceSourceAllowed, isVpnAddress, startVpnMonitor } from './vpn.ts';
 
@@ -39,6 +40,7 @@ ensureDefaultPolicy();
 startSourceScheduler();
 startBackupScheduler();
 startVpnMonitor();
+startDailyScheduler();
 
 // ---------- HTTP ----------
 const app = express();
@@ -72,7 +74,7 @@ app.use(cors);
 app.use('/api', rateLimit(Number(process.env.RATE_LIMIT_PER_MIN ?? 1200), 60_000));
 app.use(express.json({ limit: '2mb' }));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'OpenMDM', version: '2.0.0' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'OpenMDM', version: '2.1.0' }));
 
 /** Agent-APK für die QR-Provisionierung (öffentlich, wird vom Setup-Assistenten geladen). */
 /** Admin-App zum Herunterladen (Geräte verwalten, Ausweise einscannen) */

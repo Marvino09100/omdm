@@ -74,5 +74,12 @@ Android-App für Administratoren und Operatoren unterwegs (für Ausweisfunktione
 - **Ausweis scannen** – nachschlagen, wem ein Ausweis gehört, einer Person zuordnen (mit Rückfrage, wenn er jemand
   anderem gehört), neue Person anlegen oder im **Serienmodus** alle Personen ohne Ausweis nacheinander abarbeiten.
 
+Die App prüft, ob das Telefon NFC hat: Ist NFC ausgeschaltet, erscheint ein Hinweis mit **NFC einschalten**
+(öffnet die Systemeinstellungen; danach startet das Lesen automatisch). Ohne NFC-Leser heißt der Reiter
+**Ausweis suchen** und die Ausweisnummer (UID, hexadezimal, z. B. `04A1B2C3D4`) wird von Hand eingegeben – so lassen
+sich Ausweise auch mit einem Telefon ohne NFC zuordnen.
+
+Auf Tablets ohne NFC zeigt der Anmeldebildschirm direkt die Anmeldung mit Nutzername.
+
 Installation über **Einstellungen → Admin-App** (`/admin.apk`). Anmeldung mit Server-Adresse, Benutzername und Passwort
 eines Administrator- oder Operator-Kontos.

@@ -4,8 +4,9 @@ import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
 import { api, auth, useApi } from '../api';
 import { Field, PageHead, TagInput, Toggle, useToast } from '../components/ui';
 import type { App, Policy, PolicyConfig, UserGroup } from '../types';
+import DesignTab from '../components/DesignTab';
 
-type Tab = 'login' | 'kiosk' | 'apps' | 'restrictions' | 'system' | 'wifi' | 'location' | 'security';
+type Tab = 'design' | 'login' | 'kiosk' | 'apps' | 'restrictions' | 'system' | 'wifi' | 'location' | 'security';
 
 const RESTRICTIONS: [string, string, string?][] = [
   ['disableFactoryReset', 'Zurücksetzen auf Werkseinstellungen sperren', 'Nur per MDM-Befehl möglich'],
@@ -78,7 +79,7 @@ export default function PolicyEditor() {
   const library = apps ?? [];
   const appLabel = (pkg: string) => library.find((a) => a.package_name === pkg)?.label;
 
-  const tabs: [Tab, string][] = [['kiosk', 'Kiosk-Modus'], ['apps', 'Apps'], ['restrictions', 'Einschränkungen'], ['system', 'System'], ['wifi', 'WLAN'], ['location', 'Standort & Fernwartung'], ['login', 'Anmeldung'], ['security', 'Sicherheit & Agent']];
+  const tabs: [Tab, string][] = [['kiosk', 'Kiosk-Modus'], ['design', 'Design'], ['apps', 'Apps'], ['restrictions', 'Einschränkungen'], ['system', 'System'], ['wifi', 'WLAN'], ['location', 'Standort & Fernwartung'], ['login', 'Anmeldung'], ['security', 'Sicherheit & Agent']];
 
   return (
     <>
@@ -125,7 +126,7 @@ export default function PolicyEditor() {
                 </Field>
                 {k.mode === 'multi' && <>
                   <Field label="Spalten im Launcher"><input type="number" min={2} max={8} value={k.columns} onChange={(e) => set('kiosk', { columns: Number(e.target.value) })} /></Field>
-                  <Field label="Hintergrundfarbe"><input type="color" value={k.wallpaperColor} onChange={(e) => set('kiosk', { wallpaperColor: e.target.value })} /></Field>
+                  <Field label="Aussehen" hint="Hintergrund, Symbole, Uhr und Logo"><button type="button" className="btn" onClick={() => setTab('design')}>Im Reiter „Design“ gestalten</button></Field>
                 </>}
               </div>
 
@@ -260,6 +261,7 @@ export default function PolicyEditor() {
           </div></div>
         )}
 
+        {tab === 'design' && <DesignTab cfg={cfg} set={(p) => set('appearance', p)} library={library} />}
         {tab === 'login' && <LoginTab cfg={cfg.login} set={(p) => set('login', p)} library={library} groups={userGroups ?? []} />}
 
         {tab === 'security' && (

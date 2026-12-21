@@ -154,7 +154,7 @@ function QrDialog({ info, onClose }: { info: QrInfo; onClose: () => void }) {
           <div><div className="muted">Server</div><span className="mono">{info.serverUrl}</span></div>
           {mode === 'provision'
             ? <p className="muted" style={{ margin: 0 }}>Auf dem Willkommensbildschirm eines zurückgesetzten Tablets 6× tippen und diesen Code scannen. Das Gerät wird vollständig verwaltet.</p>
-            : <p className="muted" style={{ margin: 0 }}>In der bereits installierten MDM-Agent-App Server-Adresse und Registrierungscode eingeben. Für Kiosk und lautlose Installationen muss der Agent Device Owner sein.</p>}
+            : <p className="muted" style={{ margin: 0 }}>In der bereits installierten OpenMDM-Agent-App Server-Adresse und Registrierungscode eingeben. Für Kiosk und lautlose Installationen muss der Agent Device Owner sein.</p>}
           {mode === 'provision' && (
             <details><summary className="muted" style={{ cursor: 'pointer' }}>Technische Details (JSON)</summary>
               <pre className="mono" style={{ whiteSpace: 'pre-wrap', fontSize: 11, background: '#f6f7f9', padding: 10, borderRadius: 8 }}>{JSON.stringify(info.payload, null, 2)}</pre>

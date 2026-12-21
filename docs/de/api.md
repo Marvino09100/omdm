@@ -31,6 +31,9 @@ Rollen: **V** = Nur lesen, **O** = Operator, **A** = Administrator.
 | `GET/POST /api/policies`, `GET/PUT/DELETE /api/policies/:id` | V / O | Richtlinien |
 | `POST /api/policies/:id/default`, `POST /api/policies/:id/duplicate` | O | als Standard setzen, kopieren |
 | `GET /api/apps`, `POST /api/apps` (multipart `apk`), `PATCH/DELETE /api/apps/:pkg` | V / O | App-Bibliothek |
+| `GET /api/images`, `POST /api/images` (multipart `image`), `PATCH/DELETE /api/images/:id` | V / O | Bildbibliothek (Hintergründe, Logos) |
+| `GET /api/images/:id/file` | V | Bild abrufen |
+| `GET /api/daily-image?refresh=1` | V / O | Bild des Tages: Status, neu laden |
 | `GET/POST /api/enrollment`, `DELETE /api/enrollment/:id`, `GET /api/enrollment/:id/qr` | O | Registrierungscodes und QR-Bilder |
 | `GET /api/events` | V | Protokoll |
 | `GET /api/server-info`, `PUT /api/settings` | V / A | Serverinfo, Einstellungen |
@@ -72,6 +75,7 @@ Befehlsarten: `sync`, `refresh_status`, `lock`, `reboot`, `wipe`, `install_app`,
 | `GET /api/device/commands`, `POST /api/device/commands/:id` | nein | offene Befehle / Ergebnisse |
 | `POST /api/device/location`, `POST /api/device/events` | nein | Standorte, Ereignisse |
 | `POST /api/device/login`, `POST /api/device/logout` | nein | Anmeldung / Abmeldung im Login-Modus |
+| `GET /api/device/media/:id` | nein | Hintergrundbilder und Logos |
 | `GET /api/device/apps/:pkg/download`, `GET /api/device/agent` | ja | APK-Downloads |
 
 ## WebSockets

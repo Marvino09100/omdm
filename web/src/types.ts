@@ -63,6 +63,25 @@ export interface App {
   min_sdk: number | null; sha256: string; size: number; uploaded_at: number; installed_on: number;
 }
 
+export interface Background {
+  type: 'color' | 'gradient' | 'preset' | 'image' | 'slideshow' | 'daily' | 'same';
+  color: string; color2: string; angle: number; preset: string; imageId: string; imageIds: string[]; intervalMin: number;
+  dim: number; showCaption: boolean; caption: string;
+}
+
+export interface Appearance {
+  background: Background; loginBackground: Background;
+  textColor: 'light' | 'dark'; accentColor: string; font: 'modern' | 'light' | 'condensed' | 'serif' | 'mono';
+  layout: 'grid' | 'list'; iconSize: 'small' | 'medium' | 'large'; iconStyle: 'glass' | 'solid' | 'plain' | 'outline';
+  cornerRadius: number; showLabels: boolean; clock: 'large' | 'compact' | 'none'; showDate: boolean; greeting: string;
+  logoImageId: string; loginCard: 'glass' | 'solid'; loginPosition: 'center' | 'left' | 'right'; loginMessage: string; pinPad: boolean;
+}
+
+export interface MediaImage {
+  id: string; kind: 'upload' | 'daily'; name: string; mime: string; size: number; width: number | null; height: number | null;
+  caption: string; day: string | null; created_at: number; usedBy?: string[];
+}
+
 export interface PolicyConfig {
   kiosk: {
     enabled: boolean; mode: 'single' | 'multi'; packages: string[]; title: string; exitPin: string;
@@ -86,6 +105,7 @@ export interface PolicyConfig {
     autoLogoutMin: number; maxSessionHours: number; allowedGroups: number[]; defaultPackages: string[];
     clearDataOnLogout: string[]; title: string;
   };
+  appearance: Appearance;
 }
 
 export interface LocationPoint {

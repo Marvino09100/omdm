@@ -4,6 +4,7 @@ import net from 'node:net';
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
 import { config } from './config.ts';
+import { tileCspSource } from './map.ts';
 
 // ============ IP-Adressen und Netze ============
 
@@ -115,12 +116,12 @@ export function securityHeaders(req: Request, res: Response, next: NextFunction)
   // HSTS nur bei erzwungenem HTTPS – sonst würden Browser HTTP dauerhaft verweigern
   if (req.secure && config.tls.forceHttps) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (!req.path.startsWith('/api/')) {
-    // Web-Oberfläche: nur eigene Skripte; Kartenkacheln von OpenStreetMap
+    // Web-Oberfläche: nur eigene Skripte; Bilder nur vom eingestellten Kachelserver (Standard: OpenStreetMap)
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'",
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.tile.openstreetmap.org",
+      `img-src 'self' data: blob: ${tileCspSource()}`,
       "connect-src 'self' ws: wss:",
       "font-src 'self' data:",
       "object-src 'none'",

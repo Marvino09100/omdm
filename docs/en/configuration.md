@@ -25,6 +25,7 @@ Restart the service after changing the file (`systemctl restart openmdm` / `Rest
 | `AGENT_APK` / `ADMIN_APK` | `DATA_DIR/agent.apk`, `DATA_DIR/admin.apk` | APK files offered at `/agent.apk` and `/admin.apk` |
 | `AGENT_PACKAGE` | `org.openmdm.agent` | Package name of the agent (only change for a fork) |
 | `AGENT_ADMIN_RECEIVER` | `org.openmdm.agent/.admin.MdmAdminReceiver` | Device-admin component used in QR codes |
+| `DAILY_IMAGE` | `1` | Fetch the picture of the day from Wikimedia Commons (only if a policy uses it). `0` = off |
 | `OFFLINE_AFTER_SEC` | `120` | A device without contact for this long is shown as offline |
 | `JWT_SECRET` | generated (`DATA_DIR/secret.key`) | Signing key for admin sessions |
 | `TOKEN_TTL_SEC` | `43200` (12 h) | Lifetime of an admin session |
@@ -89,6 +90,7 @@ VPN network, port, endpoint and routes are set in the web interface, see [VPN](v
 | `secret.key` | signing key for admin sessions | yes |
 | `data.key` | key for encrypted secrets (source passwords, VPN keys) | **yes – without it, encrypted values are lost** |
 | `apks/` | uploaded apps | yes |
+| `media/` | images for backgrounds and logos (uploaded and picture of the day) | yes |
 | `agent.apk`, `admin.apk` | Android apps offered for download | can be rebuilt |
 | `tls/` | Let's Encrypt account key and certificate | optional |
 | `wireguard/` | generated WireGuard configuration | generated |

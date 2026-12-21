@@ -42,6 +42,16 @@ Ist der Werksreset in der Richtlinie nicht gesperrt: in den Recovery-Modus start
 Lauter* halten; bei „No command“ *Ein/Aus* halten und einmal *Lauter* drücken) und *Wipe data/factory reset* wählen.
 Die Tastenkombination unterscheidet sich je nach Hersteller.
 
+**Karte: „Access blocked … tile usage policy“ (HTTP 403)** – OpenStreetMap verlangt, dass der Browser beim Laden der
+Kacheln die Herkunft mitsendet. Ab Version 2.1 ist das eingestellt. Bei vielen Nutzern oder hoher Last unter
+*Einstellungen → Karten* einen eigenen oder kommerziellen Kartenserver eintragen
+(`https://…/{z}/{x}/{y}.png`). Ein Proxy oder Browser-Add-on, das den Referer entfernt, kann den Fehler ebenfalls
+auslösen.
+
+**Hintergrundbild erscheint nicht auf dem Tablet** – das Tablet lädt Bilder beim nächsten Synchronisieren. Bis dahin
+wird ein vordefinierter Hintergrund gezeigt. *Bild des Tages*: Der Server braucht Internetzugang zu
+`api.wikimedia.org` und `upload.wikimedia.org`; den Status zeigt der Reiter *Design*.
+
 ## Fernsteuerung
 
 **Nur Ansehen möglich** – Eingabesteuerung nicht eingeschaltet, siehe [Fernsteuerung](geraete.md#fernsteuerung).

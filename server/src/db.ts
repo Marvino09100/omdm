@@ -177,6 +177,24 @@ CREATE INDEX IF NOT EXISTS idx_sessions_device ON user_sessions(device_id, start
 `);
 
 /** Spalten nachrüsten, damit bestehende Datenbanken ohne Neuanlage weiterlaufen. */
+db.exec(`
+CREATE TABLE IF NOT EXISTS images (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL DEFAULT 'upload',
+  name TEXT NOT NULL DEFAULT '',
+  mime TEXT NOT NULL,
+  ext TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  width INTEGER,
+  height INTEGER,
+  caption TEXT NOT NULL DEFAULT '',
+  day TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS images_kind ON images(kind, day);
+`);
+
 function addColumn(table: string, column: string, definition: string): void {
   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
   if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);

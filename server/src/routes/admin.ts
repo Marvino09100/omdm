@@ -7,6 +7,8 @@ import QRCode from 'qrcode';
 import { config } from '../config.ts';
 import { pruneLocations } from '../location.ts';
 import { HttpError, fail } from '../http.ts';
+import { mapSettings, saveMapSettings } from '../map.ts';
+import { saveUpload, listImages, getImage, imagePath, deleteImage, dailyStatus, refreshDaily, MAX_IMAGE_BYTES, policiesUsingImage } from '../media.ts';
 import { peopleRouter } from './people.ts';
 import { currentSession } from '../deviceUsers.ts';
 import { all, get, run, now, logEvent, transaction, getSetting, setSetting } from '../db.ts';
@@ -308,6 +310,7 @@ adminRouter.put('/policies/:id', operator, (req, res) => {
     name?.trim() || p.name, description ?? p.description, JSON.stringify(normalizePolicy(cfg ?? JSON.parse(p.config))), now(), p.id);
   const ids = devicesUsingPolicy(p.id);
   notifyPolicyChanged(ids);
+  refreshDaily().catch(() => {}); // Bild des Tages sofort laden, falls neu ausgewählt
   logEvent(null, `Richtlinie „${name ?? p.name}" geändert durch ${who(req)} (${ids.length} Geräte)`);
   broadcastAdmin('device', {});
   res.json({ ok: true, devices: ids.length });
@@ -504,8 +507,9 @@ adminRouter.get('/server-info', (_req, res) => {
   if (exists) { try { agentVersion = parseApk(config.agentApk).versionName; } catch { /* ignorieren */ } }
   res.json({
     publicUrl: config.publicUrl, agentApkAvailable: exists, agentVersion, agentChecksum: agentChecksum(),
-    agentComponent: config.agentAdminReceiver, serverVersion: '2.0.0', organization: getSetting('organization') ?? '',
+    agentComponent: config.agentAdminReceiver, serverVersion: '2.1.0', organization: getSetting('organization') ?? '',
     locationRetentionDays: Number(getSetting('location_retention_days') ?? 30),
+    map: mapSettings(),
     security: {
       tls: { ...tlsStatus(), forceHttps: config.tls.forceHttps }, trustProxy: config.trustProxy || null, adminAllowIps: config.adminAllowIps,
       minPasswordLength: config.minPasswordLength, backupKeep: config.backupKeep, backupHour: config.backupHour,
@@ -521,7 +525,57 @@ adminRouter.put('/settings', admin, (req, res) => {
     setSetting('location_retention_days', String(days));
     pruneLocations(true);
   }
+  if (req.body?.mapTileUrl !== undefined || req.body?.mapAttribution !== undefined) {
+    saveMapSettings(typeof req.body.mapTileUrl === 'string' ? req.body.mapTileUrl : undefined,
+      typeof req.body.mapAttribution === 'string' ? req.body.mapAttribution : undefined);
+    logEvent(null, `Kartenserver geändert von ${who(req)}: ${mapSettings().tileUrl}`);
+  }
   res.json({ ok: true });
+});
+
+// ============ Bilder (Hintergründe, Logos) ============
+const imageUpload = multer({ dest: path.join(config.dataDir, 'tmp'), limits: { fileSize: MAX_IMAGE_BYTES } });
+
+adminRouter.get('/images', (_req, res) => {
+  res.json(listImages('upload').map((i) => ({ ...i, usedBy: policiesUsingImage(i.id) })));
+});
+
+adminRouter.post('/images', operator, imageUpload.single('image'), (req, res) => {
+  if (!req.file) fail(400, 'Keine Bilddatei empfangen');
+  const img = saveUpload(req.file!.path, req.file!.originalname);
+  logEvent(null, `Bild „${img.name}“ hochgeladen von ${who(req)}`);
+  broadcastAdmin('images');
+  res.json(img);
+});
+
+adminRouter.patch('/images/:id', operator, (req, res) => {
+  const img = getImage(String(req.params.id)) ?? fail(404, 'Bild nicht gefunden');
+  const name = String(req.body?.name ?? '').trim().slice(0, 120);
+  if (!name) fail(400, 'Bitte einen Namen angeben');
+  run('UPDATE images SET name = ? WHERE id = ?', name, img.id);
+  broadcastAdmin('images');
+  res.json(getImage(img.id));
+});
+
+adminRouter.delete('/images/:id', operator, (req, res) => {
+  const img = getImage(String(req.params.id)) ?? fail(404, 'Bild nicht gefunden');
+  deleteImage(img.id);
+  logEvent(null, `Bild „${img.name}“ gelöscht von ${who(req)}`);
+  broadcastAdmin('images');
+  res.json({ ok: true });
+});
+
+/** Bilddatei für die Vorschau in der Oberfläche (Abruf mit Anmeldung, daher als Blob im Browser). */
+adminRouter.get('/images/:id/file', (req, res) => {
+  const img = getImage(String(req.params.id)) ?? fail(404, 'Bild nicht gefunden');
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  res.type(img.mime).sendFile(imagePath(img));
+});
+
+/** Bild des Tages: Status, optional sofort laden (?refresh=1). */
+adminRouter.get('/daily-image', async (req, res) => {
+  if (req.query.refresh === '1') await refreshDaily(true);
+  res.json(dailyStatus());
 });
 
 // ============ Sicherungen ============
@@ -592,6 +646,7 @@ adminRouter.post('/agent-apk', admin, upload.single('apk'), (req, res) => {
 // ============ Fehlerbehandlung ============
 adminRouter.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  if (err instanceof multer.MulterError) return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Die Datei ist zu groß' : 'Ungültiger Upload' });
   console.error(err);
   res.status(500).json({ error: 'Interner Serverfehler' });
 });
