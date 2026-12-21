@@ -5,7 +5,7 @@
   "description": "Windows-Desktop-App zur Verwaltung der Android-Geräte",
   "main": "main.js",
   "author": "OpenMDM contributors",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "private": true,
   "scripts": {
     "start": "electron .",

@@ -2,6 +2,7 @@
   "name": "openmdm-server",
   "version": "2.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "OpenMDM-Server: REST-API, WebSocket-Hub für Android-Geräte und Admin-Oberflächen",
   "type": "module",
   "engines": {

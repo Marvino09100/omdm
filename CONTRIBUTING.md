@@ -30,4 +30,4 @@ cd web && npm install && npm run dev         # UI on :5173
 - User-facing texts are currently German.
 - Never commit secrets, keystores, `.env` files or databases.
 
-By contributing you agree that your contribution is licensed under the AGPL-3.0, the license of this project.
+By contributing you agree that your contribution is licensed under the Apache License 2.0, the license of this project.

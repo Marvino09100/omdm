@@ -101,7 +101,7 @@ privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-OpenMDM is free software under the **GNU Affero General Public License v3.0** – see [LICENSE](LICENSE).
-If you run a modified version as a network service, you must offer its source code to its users.
+OpenMDM is free software under the **Apache License 2.0** – see [LICENSE](LICENSE).
+You may use, modify and redistribute it, also commercially, as long as you keep the license and copyright notices.
 
 *OpenMDM is not affiliated with the Eclipse openMDM® project (measured data management).*
