@@ -10,6 +10,7 @@ Diese Anleitung beschreibt einen schnellen lokalen Test und die Installation als
 - [Erste Anmeldung](#erste-anmeldung)
 - [Android-Agent bereitstellen](#android-agent-bereitstellen)
 - [Aktualisieren](#aktualisieren)
+- [Umzug von einer älteren Installation (vor OpenMDM)](#umzug-von-einer-älteren-installation-vor-openmdm)
 - [Deinstallieren](#deinstallieren)
 
 ## Voraussetzungen
@@ -140,7 +141,33 @@ berechnet die Signatur-Prüfsumme für den QR-Code.
 
 Das Datenbankschema wird beim Start automatisch angepasst. Bei jedem Start mit vorhandenen Geräten entsteht eine Sicherung.
 
-## Deinstallieren
+## Umzug von einer älteren Installation (vor OpenMDM)
+
+Frühe Versionen liefen unter dem Namen „MDM“: Dienst `mdm`, Programm `/opt/mdm`, Daten `/var/lib/mdm`,
+Einstellungen `/etc/mdm/mdm.env`, Android-Paket `de.mdm.agent`. Typisches Zeichen: Beim Hochladen der Agent-APK
+meldet der Server *Falsches Paket: org.openmdm.agent (erwartet de.mdm.agent)*.
+
+```bash
+git clone https://github.com/Marvino09100/omdm.git
+cd omdm
+sudo ./deploy/linux/migrate-from-mdm.sh
+```
+
+Das Skript stoppt den alten Dienst und legt eine Sicherung unter `/root/mdm-sicherung-<Datum>.tgz` an. Dann übernimmt
+es Datenbank, Schlüssel, Zertifikate, WireGuard-Konfiguration und Einstellungen in die neuen Verzeichnisse und
+installiert OpenMDM. Konten, Richtlinien, Apps, Gruppen und Gerätenutzer bleiben erhalten. Die alte Installation
+wird nur deaktiviert.
+
+Danach:
+
+1. Unter *Einstellungen* die neue Agent-APK (`org.openmdm.agent`) und die Admin-App hochladen. Die alten APKs
+   bietet der Server nicht mehr an.
+2. **Tablets neu einrichten:** Android kann `de.mdm.agent` nicht in `org.openmdm.agent` umwandeln. Gerät
+   zurücksetzen (Befehl *Zurücksetzen* oder Werkseinstellungen), neuen QR-Code scannen, alten Geräteeintrag löschen.
+3. Läuft alles, die alte Installation löschen: `sudo ./deploy/linux/migrate-from-mdm.sh --remove-old`
+
+Zurück zur alten Installation: `sudo ./deploy/linux/migrate-from-mdm.sh --rollback`.
+
 
 - **Linux:** `sudo systemctl disable --now openmdm && sudo rm /etc/systemd/system/openmdm.service`, danach nach Bedarf
   `/opt/openmdm` (Programm), `/var/lib/openmdm` (Daten) und `/etc/openmdm` (Konfiguration) löschen.

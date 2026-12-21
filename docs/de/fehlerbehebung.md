@@ -23,6 +23,9 @@ lesbar (`TLS_MODE=file`), Port 80/443 belegt.
 
 ## Geräte
 
+**Agent-APK: „Falsches Paket: org.openmdm.agent (erwartet de.mdm.agent)“** – auf dem Server läuft noch eine Installation
+von vor der Umbenennung. Umziehen mit [migrate-from-mdm.sh](installation.md#umzug-von-einer-älteren-installation-vor-openmdm).
+
 **QR-Code: „Gerät kann nicht eingerichtet werden“ / Download schlägt fehl**
 - `PUBLIC_URL` muss vom Tablet erreichbar sein (im Browser eines anderen Geräts im selben Netz testen).
 - Nach einem Neubau die Agent-APK erneut hochladen – die Prüfsumme im QR-Code muss passen.

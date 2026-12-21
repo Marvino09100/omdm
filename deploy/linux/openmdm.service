@@ -9,7 +9,7 @@ Type=simple
 User=openmdm
 Group=openmdm
 WorkingDirectory=/opt/openmdm/server
-Environment=MDM_ENV_FILE=/etc/mdm/mdm.env
+Environment=MDM_ENV_FILE=/etc/openmdm/openmdm.env
 Environment=NODE_ENV=production
 ExecStart=/usr/bin/env node --disable-warning=ExperimentalWarning src/index.ts
 Restart=always

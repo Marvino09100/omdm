@@ -10,6 +10,7 @@ This guide covers a quick local trial and a production installation as a system 
 - [First login](#first-login)
 - [Providing the Android agent](#providing-the-android-agent)
 - [Updating](#updating)
+- [Migrating from an older installation (before OpenMDM)](#migrating-from-an-older-installation-before-openmdm)
 - [Uninstalling](#uninstalling)
 
 ## Requirements
@@ -139,7 +140,32 @@ goes into the QR code.
 
 The database schema is migrated automatically on start. A backup is created on every start when devices exist.
 
-## Uninstalling
+## Migrating from an older installation (before OpenMDM)
+
+Early versions ran under the name "MDM": service `mdm`, program `/opt/mdm`, data `/var/lib/mdm`, settings
+`/etc/mdm/mdm.env`, Android package `de.mdm.agent`. Typical sign: uploading the agent APK fails with
+*Falsches Paket: org.openmdm.agent (erwartet de.mdm.agent)*.
+
+```bash
+git clone https://github.com/Marvino09100/omdm.git
+cd omdm
+sudo ./deploy/linux/migrate-from-mdm.sh
+```
+
+The script stops the old service and creates a backup at `/root/mdm-sicherung-<date>.tgz`. It then copies the
+database, keys, certificates, WireGuard configuration and settings to the new directories and installs OpenMDM.
+Accounts, policies, apps, groups and device users are kept. The old installation is only disabled.
+
+Afterwards:
+
+1. Upload the new agent APK (`org.openmdm.agent`) and the admin app under *Settings*. The server no longer offers
+   the old APKs.
+2. **Re-enroll the tablets:** Android cannot turn `de.mdm.agent` into `org.openmdm.agent`. Reset the device
+   (*Zurücksetzen* command or factory reset), scan the new QR code, delete the old device entry.
+3. When everything works, remove the old installation: `sudo ./deploy/linux/migrate-from-mdm.sh --remove-old`
+
+Back to the old installation: `sudo ./deploy/linux/migrate-from-mdm.sh --rollback`.
+
 
 - **Linux:** `sudo systemctl disable --now openmdm && sudo rm /etc/systemd/system/openmdm.service`,
   then remove `/opt/openmdm` (program), `/var/lib/openmdm` (data) and `/etc/openmdm` (configuration) as desired.

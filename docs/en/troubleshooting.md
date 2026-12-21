@@ -23,6 +23,9 @@ files (`TLS_MODE=file`), port 80/443 in use.
 
 ## Devices
 
+**Agent APK: "Falsches Paket: org.openmdm.agent (erwartet de.mdm.agent)"** – the server still runs an installation
+from before the rename. Migrate with [migrate-from-mdm.sh](installation.md#migrating-from-an-older-installation-before-openmdm).
+
 **QR code: "Can't set up device" / download fails**
 - `PUBLIC_URL` must be reachable from the tablet (test it in a browser on another device on the same network).
 - Upload the agent APK again after rebuilding – the checksum in the QR code must match.
