@@ -1,0 +1,36 @@
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+dist/
+*.log
+
+# Server: Daten, Konfiguration, Dienst-Dateien
+server/data/
+server/.env
+server/src/daemon/
+*.db
+*.db-wal
+*.db-shm
+
+# Geheimnisse – niemals einchecken
+.env
+*.env
+!*.env.example
+*.jks
+*.keystore
+keystore.properties
+*.pem
+*.key
+
+# Android
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.cxx/
+captures/
+
+# Archive und Sonstiges
+*.zip
+.DS_Store
+Thumbs.db

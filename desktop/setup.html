@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:" />
+  <title>OpenMDM – Server verbinden</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #111827; font-size: 14px; }
+    .card { background: #fff; border-radius: 14px; padding: 34px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    h1 { font-size: 21px; margin: 14px 0 4px; text-align: center; }
+    p { color: #6b7280; text-align: center; margin: 0 0 22px; }
+    label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; }
+    input { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; }
+    input:focus { outline: 2px solid #e8efff; border-color: #2563eb; }
+    small { display: block; color: #6b7280; margin-top: 6px; }
+    button { width: 100%; margin-top: 20px; padding: 11px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .msg { margin-top: 14px; padding: 10px 12px; border-radius: 8px; display: none; }
+    .msg.error { display: block; background: #fdecec; color: #991b1b; }
+    .msg.ok { display: block; background: #e7f7ed; color: #166534; }
+    .logo { display: block; margin: 0 auto; width: 56px; height: 56px; }
+  </style>
+</head>
+<body>
+  <form class="card" id="form">
+    <svg class="logo" viewBox="0 0 64 64"><rect x="10" y="4" width="44" height="56" rx="7" fill="#2563eb"/><rect x="15" y="10" width="34" height="40" rx="2" fill="#dbeafe"/><circle cx="32" cy="55" r="2.5" fill="#dbeafe"/><path d="M24 30l6 6 11-12" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>OpenMDM</h1>
+    <p>Mit Ihrem OpenMDM-Server verbinden</p>
+    <label for="url">Server-Adresse</label>
+    <input id="url" placeholder="https://mdm.firma.de oder http://192.168.1.10:8080" autofocus required />
+    <small>Dieselbe Adresse, unter der die Web-Oberfläche erreichbar ist.</small>
+    <button id="btn" type="submit">Verbinden</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const input = document.getElementById('url');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('btn');
+    input.value = params.get('server') || '';
+    if (params.get('error')) { msg.className = 'msg error'; msg.textContent = params.get('error'); }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let url = input.value.trim();
+      if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
+      btn.disabled = true; btn.textContent = 'Verbinde …'; msg.className = 'msg';
+      const r = await window.mdmDesktop.testServer(url);
+      if (r.ok) {
+        msg.className = 'msg ok'; msg.textContent = 'Verbunden (Server ' + r.version + ')';
+        await window.mdmDesktop.setServer(url);
+      } else {
+        msg.className = 'msg error'; msg.textContent = 'Verbindung fehlgeschlagen: ' + r.error;
+        btn.disabled = false; btn.textContent = 'Verbinden';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+[Unit]
+Description=OpenMDM (Geräteverwaltung)
+Documentation=file:///opt/openmdm/README.md
+After=network-online.target wg-quick@mdm0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openmdm
+Group=openmdm
+WorkingDirectory=/opt/openmdm/server
+Environment=MDM_ENV_FILE=/etc/mdm/mdm.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node --disable-warning=ExperimentalWarning src/index.ts
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+
+# Ports < 1024 (80/443) ohne root, WireGuard-Peers per "wg syncconf" verwalten
+AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_ADMIN
+
+# ---------- Härtung ----------
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/openmdm
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

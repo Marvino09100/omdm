@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenMDM Agent</string>
+    <string name="remote_service_label">OpenMDM Fernsteuerung</string>
+    <string name="remote_service_description">Ermöglicht Administratoren, dieses Gerät aus der Ferne zu bedienen. Jede Sitzung wird auf dem Gerät angezeigt und protokolliert.</string>
+</resources>

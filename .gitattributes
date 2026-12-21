@@ -1,0 +1,7 @@
+# Linux-Dateien immer mit LF, Windows-Skripte mit CRLF – unabhängig von core.autocrlf
+*.sh        text eol=lf
+*.service   text eol=lf
+*.env.example text eol=lf
+*.ps1       text eol=crlf
+gradlew     text eol=lf
+*.bat       text eol=crlf

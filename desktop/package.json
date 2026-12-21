@@ -1,0 +1,37 @@
+{
+  "name": "openmdm-desktop",
+  "productName": "OpenMDM",
+  "version": "1.0.0",
+  "description": "Windows-Desktop-App zur Verwaltung der Android-Geräte",
+  "main": "main.js",
+  "author": "OpenMDM contributors",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "node scripts/make-icon.js && electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "org.openmdm.desktop",
+    "productName": "OpenMDM",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "setup.html", "build/icon.png"],
+    "win": {
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "OpenMDM"
+    },
+    "portable": { "artifactName": "OpenMDM-${version}-portable.exe" }
+  }
+}

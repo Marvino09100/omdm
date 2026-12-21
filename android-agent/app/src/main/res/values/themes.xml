@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mdm" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#2563EB</item>
+        <item name="android:colorPrimaryDark">#1E40AF</item>
+        <item name="android:colorAccent">#2563EB</item>
+        <item name="android:statusBarColor">#0F172A</item>
+        <item name="android:windowBackground">#F4F6FA</item>
+    </style>
+
+    <style name="Theme.Mdm.Kiosk" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101828</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
+        <item name="android:colorAccent">#2563EB</item>
+    </style>
+
+    <style name="Theme.Mdm.Transparent" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.Mdm.Dialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#2563EB</item>
+    </style>
+</resources>
