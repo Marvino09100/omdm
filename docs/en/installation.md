@@ -27,7 +27,7 @@ No external database is needed – OpenMDM stores everything in a single SQLite 
 ## Quick trial (local)
 
 ```bash
-git clone https://github.com/<owner>/omdm.git
+git clone https://github.com/Marvino09100/omdm.git
 cd omdm/web && npm install && npm run build
 cd ../server && npm install && npm start
 ```

@@ -27,7 +27,7 @@ Eine externe Datenbank ist nicht nötig – OpenMDM speichert alles in einer SQL
 ## Schnelltest (lokal)
 
 ```bash
-git clone https://github.com/<owner>/omdm.git
+git clone https://github.com/Marvino09100/omdm.git
 cd omdm/web && npm install && npm run build
 cd ../server && npm install && npm start
 ```

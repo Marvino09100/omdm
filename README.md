@@ -38,7 +38,7 @@ The user interface is currently **German**.
 Requirements: **Node.js 23.6+**. Tablets: Android 8+ (10+ recommended).
 
 ```bash
-git clone https://github.com/<owner>/omdm.git
+git clone https://github.com/Marvino09100/omdm.git
 cd omdm/web && npm install && npm run build
 cd ../server && npm install && npm start
 ```

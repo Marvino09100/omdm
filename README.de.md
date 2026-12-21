@@ -36,7 +36,7 @@ aktives WireGuard-VPN. Ohne Google-Dienste, ohne Cloud-Konto, ohne Kosten pro Ge
 Voraussetzungen: **Node.js 23.6+**. Tablets: Android 8+ (10+ empfohlen).
 
 ```bash
-git clone https://github.com/<owner>/omdm.git
+git clone https://github.com/Marvino09100/omdm.git
 cd omdm/web && npm install && npm run build
 cd ../server && npm install && npm start
 ```
